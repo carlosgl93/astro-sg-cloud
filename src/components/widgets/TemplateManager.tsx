@@ -253,11 +253,21 @@ const TemplateManagerContent: FunctionalComponent<TemplateManagerProps> = ({ api
               <caption class="sr-only">WhatsApp Templates</caption>
               <thead class="text-xs uppercase bg-gray-50 dark:bg-slate-800 text-gray-600 dark:text-gray-400">
                 <tr>
-                  <th scope="col" class="px-4 py-3">Name</th>
-                  <th scope="col" class="px-4 py-3">Status</th>
-                  <th scope="col" class="px-4 py-3">Category</th>
-                  <th scope="col" class="px-4 py-3">Language</th>
-                  <th scope="col" class="px-4 py-3 text-right">Actions</th>
+                  <th scope="col" class="px-4 py-3">
+                    Name
+                  </th>
+                  <th scope="col" class="px-4 py-3">
+                    Status
+                  </th>
+                  <th scope="col" class="px-4 py-3">
+                    Category
+                  </th>
+                  <th scope="col" class="px-4 py-3">
+                    Language
+                  </th>
+                  <th scope="col" class="px-4 py-3 text-right">
+                    Actions
+                  </th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
