@@ -1,4 +1,4 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { FunctionalComponent } from 'preact';
 
 interface LanguageSwitcherProps {
@@ -8,6 +8,19 @@ interface LanguageSwitcherProps {
 
 const LanguageSwitcher: FunctionalComponent<LanguageSwitcherProps> = ({ currentLocale, currentPath }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
 
   const languages = {
     es: { name: 'Español' },
@@ -32,14 +45,16 @@ const LanguageSwitcher: FunctionalComponent<LanguageSwitcherProps> = ({ currentL
   return (
     <div class="relative inline-block text-left">
       <button
+        ref={triggerRef}
         type="button"
         onClick={toggleDropdown}
-        class="inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 bg-white dark:bg-slate-800 dark:text-slate-300 rounded-md hover:bg-gray-50 dark:hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors"
+        class="inline-flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 bg-white dark:bg-slate-800 dark:text-slate-300 rounded-md hover:bg-gray-50 dark:hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-blue-500 transition-colors"
         aria-haspopup="true"
         aria-expanded={isOpen}
       >
         <span>{languages[currentLocale].name}</span>
         <svg
+          aria-hidden="true"
           class={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`}
           fill="none"
           stroke="currentColor"
@@ -74,6 +89,7 @@ const LanguageSwitcher: FunctionalComponent<LanguageSwitcherProps> = ({ currentL
                     <span>{name}</span>
                     {isCurrent && (
                       <svg
+                        aria-hidden="true"
                         class="ml-auto w-4 h-4 text-blue-600 dark:text-blue-400"
                         fill="currentColor"
                         viewBox="0 0 20 20"

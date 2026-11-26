@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { supabase } from '~/lib/supabase';
 import AuthGuard from './AuthGuard';
 import OnboardingWizard from './OnboardingWizard';
@@ -47,6 +47,18 @@ function AdminContent({ apiUrl }: Props) {
   const [denied, setDenied] = useState(false);
   const [selectedTenant, setSelectedTenant] = useState<TenantSummary | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const createDialogRef = useRef<HTMLDialogElement>(null);
+  const createTitleId = useId();
+
+  useEffect(() => {
+    const dialog = createDialogRef.current;
+    if (!dialog) return;
+    if (showCreate && !dialog.open) {
+      dialog.showModal();
+    } else if (!showCreate && dialog.open) {
+      dialog.close();
+    }
+  }, [showCreate]);
   const [form, setForm] = useState({ name: '', slug: '', owner_email: '' });
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
@@ -134,62 +146,95 @@ function AdminContent({ apiUrl }: Props) {
       </div>
 
       {/* Create modal */}
-      {showCreate && (
-        <div class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div class="bg-white dark:bg-slate-900 rounded-xl shadow-xl w-full max-w-md p-6 space-y-4">
-            <h2 class="text-lg font-semibold dark:text-white">{tr.createTitle}</h2>
-            <div class="space-y-3">
-              {[
-                { key: 'name', label: tr.clientName, placeholder: 'Mi Negocio' },
-                { key: 'slug', label: tr.clientSlug, placeholder: 'mi-negocio' },
-                { key: 'owner_email', label: tr.ownerEmail, placeholder: 'cliente@ejemplo.com' },
-              ].map(({ key, label, placeholder }) => (
+      <dialog
+        ref={createDialogRef}
+        aria-labelledby={createTitleId}
+        onClose={() => {
+          setShowCreate(false);
+          setCreateError('');
+        }}
+        class="rounded-xl p-0 bg-white dark:bg-slate-900 shadow-xl w-full max-w-md backdrop:bg-black/50"
+      >
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            createTenant();
+          }}
+          class="p-6 space-y-4"
+        >
+          <h2 id={createTitleId} class="text-lg font-semibold dark:text-white">
+            {tr.createTitle}
+          </h2>
+          <div class="space-y-3">
+            {[
+              { key: 'name', label: tr.clientName, placeholder: 'Mi Negocio', autoFocus: true },
+              { key: 'slug', label: tr.clientSlug, placeholder: 'mi-negocio', autoFocus: false },
+              { key: 'owner_email', label: tr.ownerEmail, placeholder: 'cliente@ejemplo.com', autoFocus: false },
+            ].map(({ key, label, placeholder, autoFocus }) => {
+              const inputId = `create-tenant-${key}`;
+              return (
                 <div key={key} class="space-y-1">
-                  <label class="block text-sm font-medium dark:text-gray-300">{label}</label>
+                  <label htmlFor={inputId} class="block text-sm font-medium dark:text-gray-300">
+                    {label}
+                  </label>
                   <input
+                    id={inputId}
+                    name={key}
                     type={key === 'owner_email' ? 'email' : 'text'}
+                    autoFocus={autoFocus}
                     value={form[key as keyof typeof form]}
                     onInput={(e) => setForm({ ...form, [key]: (e.target as HTMLInputElement).value })}
                     placeholder={placeholder}
                     class="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
                   />
                 </div>
-              ))}
-            </div>
-            {createError && <p class="text-sm text-red-500">{createError}</p>}
-            <div class="flex justify-end gap-3 pt-2">
-              <button
-                onClick={() => {
-                  setShowCreate(false);
-                  setCreateError('');
-                }}
-                class="px-4 py-2 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-              >
-                {tr.cancel}
-              </button>
-              <button
-                onClick={createTenant}
-                disabled={creating || !form.name || !form.slug}
-                class="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm rounded-lg font-medium transition-colors"
-              >
-                {creating ? tr.creating : tr.create}
-              </button>
-            </div>
+              );
+            })}
           </div>
-        </div>
-      )}
+          {createError && (
+            <p role="alert" class="text-sm text-red-500">
+              {createError}
+            </p>
+          )}
+          <div class="flex justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                setShowCreate(false);
+                setCreateError('');
+              }}
+              class="px-4 py-2 text-sm text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
+            >
+              {tr.cancel}
+            </button>
+            <button
+              type="submit"
+              disabled={creating || !form.name || !form.slug}
+              class="px-4 py-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white text-sm rounded-lg font-medium transition-colors"
+            >
+              {creating ? tr.creating : tr.create}
+            </button>
+          </div>
+        </form>
+      </dialog>
 
       {loading ? (
         <p class="text-gray-400">{tr.loading}</p>
       ) : tenants.length === 0 ? (
         <p class="text-gray-400">{tr.noTenants}</p>
       ) : (
-        <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={tr.tenants}
+          class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-700"
+        >
           <table class="w-full text-sm">
+            <caption class="sr-only">{tr.tenants}</caption>
             <thead class="bg-gray-50 dark:bg-slate-800">
               <tr>
                 {[tr.name, tr.plan, tr.owner, tr.created, ''].map((h) => (
-                  <th key={h} class="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">
+                  <th key={h} scope="col" class="px-4 py-3 text-left font-semibold text-gray-600 dark:text-gray-300">
                     {h}
                   </th>
                 ))}
@@ -208,7 +253,7 @@ function AdminContent({ apiUrl }: Props) {
                     </span>
                   </td>
                   <td class="px-4 py-3 text-gray-500 dark:text-gray-400">{t.owner_email || '—'}</td>
-                  <td class="px-4 py-3 text-gray-400 text-xs">
+                  <td class="px-4 py-3 text-gray-400 text-xs tabular-nums">
                     {t.created_at ? new Date(t.created_at).toLocaleDateString('es-CL') : '—'}
                   </td>
                   <td class="px-4 py-3 text-right">

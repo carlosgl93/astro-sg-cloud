@@ -18,9 +18,13 @@ const metadata = {
   <body
     class="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-slate-900 text-gray-700 dark:text-gray-300"
   >
-    <div class="text-center p-8">
+    <div id="ig-connecting" class="text-center p-8">
       <p class="text-lg">Connecting your Instagram account...</p>
       <p class="text-sm text-gray-500 mt-2">This window will close automatically.</p>
+    </div>
+    <div id="ig-done" class="text-center p-8" hidden>
+      <p class="text-lg">Done.</p>
+      <p class="text-sm text-gray-500 mt-2">You can close this window.</p>
     </div>
     <script is:inline>
       (function () {
@@ -33,9 +37,10 @@ const metadata = {
         window.close();
         // Fallback if window.close() is blocked by the browser.
         setTimeout(function () {
-          document.body.innerHTML =
-            '<div class="text-center p-8"><p class="text-lg">Done.</p>' +
-            '<p class="text-sm text-gray-500 mt-2">You can close this window.</p></div>';
+          const connecting = document.getElementById('ig-connecting');
+          const done = document.getElementById('ig-done');
+          if (connecting) connecting.hidden = true;
+          if (done) done.hidden = false;
         }, 500);
       })();
     </script>

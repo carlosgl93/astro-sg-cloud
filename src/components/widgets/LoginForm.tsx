@@ -64,7 +64,10 @@ export default function LoginForm({ locale = 'es' }: Props) {
       <h2 class="text-2xl font-bold text-center mb-6 dark:text-white">{t.title}</h2>
 
       {error && (
-        <div class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded dark:bg-red-900/30 dark:border-red-800 dark:text-red-400">
+        <div
+          role="alert"
+          class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded dark:bg-red-900/30 dark:border-red-800 dark:text-red-400"
+        >
           {error}
         </div>
       )}
@@ -76,7 +79,12 @@ export default function LoginForm({ locale = 'es' }: Props) {
           </label>
           <input
             id="email"
+            name="email"
             type="email"
+            autoComplete="email"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellcheck={false}
             required
             value={email}
             onInput={(e) => setEmail((e.target as HTMLInputElement).value)}
@@ -84,7 +92,14 @@ export default function LoginForm({ locale = 'es' }: Props) {
           />
         </div>
 
-        <PasswordInput id="password" label={t.password} value={password} onInput={setPassword} />
+        <PasswordInput
+          id="password"
+          name="password"
+          label={t.password}
+          value={password}
+          onInput={setPassword}
+          autoComplete="current-password"
+        />
 
         <div class="flex justify-end">
           <a href={forgotPath} class="text-sm text-blue-600 hover:text-blue-800 dark:text-blue-400">

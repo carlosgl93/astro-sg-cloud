@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'preact/hooks';
 import { supabase } from '~/lib/supabase';
 import AuthGuard from './AuthGuard';
 import ChannelBadge from './ChannelBadge';
+import ConfirmDialog from '../common/ConfirmDialog';
 
 interface Props {
   locale?: 'es' | 'en';
@@ -506,9 +507,16 @@ function ConversationViewerContent({ locale = 'es' }: Props) {
     }
   }
 
-  async function closeHandoff() {
+  const [confirmCloseHandoffOpen, setConfirmCloseHandoffOpen] = useState(false);
+
+  function closeHandoff() {
     if (!selected || !accessToken) return;
-    if (!confirm(tr.closeHandoffConfirm)) return;
+    setConfirmCloseHandoffOpen(true);
+  }
+
+  async function confirmCloseHandoff() {
+    setConfirmCloseHandoffOpen(false);
+    if (!selected || !accessToken) return;
     const contact = contacts.find((c) => c.channel_user_id === selected);
     const channel = contact?.channel || 'whatsapp';
 
@@ -653,15 +661,25 @@ function ConversationViewerContent({ locale = 'es' }: Props) {
 
         {/* HISTORY TAB */}
         {tab === 'history' && (
-          <div class="flex-1 overflow-y-auto">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={locale === 'en' ? 'Handoff History' : 'Historial de handoffs'}
+            class="flex-1 overflow-y-auto"
+          >
             {history.length === 0 ? (
               <p class="text-center text-gray-400 dark:text-gray-500 py-12 text-sm">{tr.noHistory}</p>
             ) : (
               <table class="w-full text-sm">
+                <caption class="sr-only">{locale === 'en' ? 'Handoff History' : 'Historial de handoffs'}</caption>
                 <thead class="bg-gray-50 dark:bg-gray-800 sticky top-0">
                   <tr>
                     {['Usuario', 'Estado', 'Duración', 'Mensajes', 'Cerrado por', 'Fecha'].map((h) => (
-                      <th key={h} class="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400">
+                      <th
+                        key={h}
+                        scope="col"
+                        class="px-4 py-2.5 text-left text-xs font-medium text-gray-500 dark:text-gray-400"
+                      >
                         {h}
                       </th>
                     ))}
@@ -883,6 +901,17 @@ function ConversationViewerContent({ locale = 'es' }: Props) {
           </>
         )}
       </div>
+
+      <ConfirmDialog
+        open={confirmCloseHandoffOpen}
+        title={tr.closeHandoff}
+        message={tr.closeHandoffConfirm}
+        confirmLabel={tr.closeHandoff}
+        cancelLabel={locale === 'en' ? 'Cancel' : 'Cancelar'}
+        destructive={false}
+        onConfirm={confirmCloseHandoff}
+        onCancel={() => setConfirmCloseHandoffOpen(false)}
+      />
     </div>
   );
 }

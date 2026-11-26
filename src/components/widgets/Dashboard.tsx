@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { supabase } from '~/lib/supabase';
 import AuthGuard from './AuthGuard';
 import InstagramSignupButton from './InstagramSignupButton';
@@ -102,6 +102,18 @@ function DashboardContent({ locale = 'es' }: Props) {
   const [igTokenExpiresAt, setIgTokenExpiresAt] = useState<Date | null>(null);
   const [messengerConnected, setMessengerConnected] = useState(false);
   const [showIgModal, setShowIgModal] = useState(false);
+  const igDialogRef = useRef<HTMLDialogElement>(null);
+  const pressedOutsideRef = useRef(false);
+
+  useEffect(() => {
+    const dialog = igDialogRef.current;
+    if (!dialog) return;
+    if (showIgModal && !dialog.open) {
+      dialog.showModal();
+    } else if (!showIgModal && dialog.open) {
+      dialog.close();
+    }
+  }, [showIgModal]);
 
   useEffect(() => {
     const load = async () => {
@@ -415,18 +427,42 @@ function DashboardContent({ locale = 'es' }: Props) {
         </div>
       </div>
 
-      {showIgModal && (
-        <div
-          class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-          onClick={() => setShowIgModal(false)}
-          role="dialog"
-          aria-modal="true"
-        >
-          <div class="bg-white dark:bg-gray-800 rounded-lg p-8 max-w-md w-full" onClick={(e) => e.stopPropagation()}>
-            <InstagramSignupButton configId={import.meta.env.PUBLIC_INSTAGRAM_CONFIG_ID || ''} locale={locale} />
-          </div>
+      <dialog
+        ref={igDialogRef}
+        {...({ closedby: 'any' } as Record<string, string>)}
+        aria-label="Instagram"
+        onClose={() => setShowIgModal(false)}
+        onPointerDown={(e) => {
+          const dialog = igDialogRef.current;
+          if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
+          const r = dialog.getBoundingClientRect();
+          pressedOutsideRef.current =
+            e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        }}
+        onPointerUp={(e) => {
+          const dialog = igDialogRef.current;
+          if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
+          const r = dialog.getBoundingClientRect();
+          const isOutside = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          if (pressedOutsideRef.current && isOutside) {
+            dialog.close();
+          }
+          pressedOutsideRef.current = false;
+        }}
+        class="rounded-lg p-0 bg-white dark:bg-gray-800 max-w-md w-full shadow-xl backdrop:bg-black/50"
+      >
+        <div class="relative p-8">
+          <button
+            type="button"
+            onClick={() => setShowIgModal(false)}
+            aria-label={locale === 'en' ? 'Close' : 'Cerrar'}
+            class="absolute top-3 right-3 p-1.5 rounded-md text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200"
+          >
+            ✕
+          </button>
+          <InstagramSignupButton configId={import.meta.env.PUBLIC_INSTAGRAM_CONFIG_ID || ''} locale={locale} />
         </div>
-      )}
+      </dialog>
     </div>
   );
 }

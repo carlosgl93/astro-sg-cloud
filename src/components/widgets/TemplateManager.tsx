@@ -2,6 +2,7 @@ import { useState, useEffect } from 'preact/hooks';
 import type { FunctionalComponent } from 'preact';
 import { supabase } from '~/lib/supabase';
 import AuthGuard from './AuthGuard';
+import ConfirmDialog from '../common/ConfirmDialog';
 
 interface Template {
   id: string;
@@ -84,8 +85,16 @@ const TemplateManagerContent: FunctionalComponent<TemplateManagerProps> = ({ api
     fetchTemplates();
   }, []);
 
-  const handleDelete = async (name: string) => {
-    if (!confirm(`Delete template "${name}"?`)) return;
+  const [pendingDeleteName, setPendingDeleteName] = useState<string | null>(null);
+
+  const handleDelete = (name: string) => {
+    setPendingDeleteName(name);
+  };
+
+  const confirmDeleteTemplate = async () => {
+    const name = pendingDeleteName;
+    setPendingDeleteName(null);
+    if (!name) return;
     try {
       const headers = await getAuthHeaders();
       const res = await fetch(`${apiUrl}/templates/${name}`, { method: 'DELETE', headers });
@@ -239,15 +248,16 @@ const TemplateManagerContent: FunctionalComponent<TemplateManagerProps> = ({ api
         {templates.length === 0 && !loading ? (
           <p class="text-gray-500 dark:text-gray-400 text-center py-8">No templates found. Create one below.</p>
         ) : (
-          <div class="overflow-x-auto">
+          <div tabIndex={0} role="region" aria-label="WhatsApp Templates" class="overflow-x-auto">
             <table class="w-full text-sm text-left">
+              <caption class="sr-only">WhatsApp Templates</caption>
               <thead class="text-xs uppercase bg-gray-50 dark:bg-slate-800 text-gray-600 dark:text-gray-400">
                 <tr>
-                  <th class="px-4 py-3">Name</th>
-                  <th class="px-4 py-3">Status</th>
-                  <th class="px-4 py-3">Category</th>
-                  <th class="px-4 py-3">Language</th>
-                  <th class="px-4 py-3 text-right">Actions</th>
+                  <th scope="col" class="px-4 py-3">Name</th>
+                  <th scope="col" class="px-4 py-3">Status</th>
+                  <th scope="col" class="px-4 py-3">Category</th>
+                  <th scope="col" class="px-4 py-3">Language</th>
+                  <th scope="col" class="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
@@ -449,6 +459,17 @@ const TemplateManagerContent: FunctionalComponent<TemplateManagerProps> = ({ api
           </button>
         </form>
       </div>
+
+      <ConfirmDialog
+        open={pendingDeleteName !== null}
+        title="Delete template"
+        message={pendingDeleteName ? `Delete template "${pendingDeleteName}"?` : ''}
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        destructive
+        onConfirm={confirmDeleteTemplate}
+        onCancel={() => setPendingDeleteName(null)}
+      />
     </div>
   );
 };

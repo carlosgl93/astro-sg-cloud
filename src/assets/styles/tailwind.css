@@ -90,3 +90,13 @@
 .dd *:first-child {
   margin-top: 0;
 }
+
+/* Native modal dialog scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}

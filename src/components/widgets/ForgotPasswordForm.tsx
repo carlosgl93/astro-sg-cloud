@@ -77,7 +77,10 @@ export default function ForgotPasswordForm({ locale = 'es' }: Props) {
       <p class="text-center text-sm text-gray-600 dark:text-gray-400 mb-6">{t.description}</p>
 
       {error && (
-        <div class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded dark:bg-red-900/30 dark:border-red-800 dark:text-red-400">
+        <div
+          role="alert"
+          class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded dark:bg-red-900/30 dark:border-red-800 dark:text-red-400"
+        >
           {error}
         </div>
       )}
@@ -89,7 +92,12 @@ export default function ForgotPasswordForm({ locale = 'es' }: Props) {
           </label>
           <input
             id="email"
+            name="email"
             type="email"
+            autoComplete="email"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellcheck={false}
             required
             value={email}
             onInput={(e) => setEmail((e.target as HTMLInputElement).value)}

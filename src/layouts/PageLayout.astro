@@ -20,13 +20,19 @@ const footerData = getFooterData(locale);
 ---
 
 <Layout metadata={metadata}>
+  <a
+    href="#main-content"
+    class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-blue-700 focus:rounded-md focus:shadow-lg dark:focus:bg-slate-900 dark:focus:text-blue-300"
+  >
+    {locale === 'en' ? 'Skip to main content' : 'Saltar al contenido principal'}
+  </a>
   <!-- <slot name="announcement">
     <Announcement />
   </slot> -->
   <slot name="header">
     <Header {...headerData} isSticky showToggleTheme />
   </slot>
-  <main>
+  <main id="main-content" tabindex="-1">
     <slot />
   </main>
   <slot name="footer">

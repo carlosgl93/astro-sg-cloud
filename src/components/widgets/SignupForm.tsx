@@ -112,13 +112,19 @@ export default function SignupForm({ locale = 'es' }: Props) {
       <h2 class="text-2xl font-bold text-center mb-6 dark:text-white">{t.title}</h2>
 
       {error && (
-        <div class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded dark:bg-red-900/30 dark:border-red-800 dark:text-red-400">
+        <div
+          role="alert"
+          class="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded dark:bg-red-900/30 dark:border-red-800 dark:text-red-400"
+        >
           {error}
         </div>
       )}
 
       {success && (
-        <div class="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded dark:bg-green-900/30 dark:border-green-800 dark:text-green-400">
+        <div
+          role="status"
+          class="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded dark:bg-green-900/30 dark:border-green-800 dark:text-green-400"
+        >
           {success}
         </div>
       )}
@@ -130,7 +136,9 @@ export default function SignupForm({ locale = 'es' }: Props) {
           </label>
           <input
             id="businessName"
+            name="businessName"
             type="text"
+            autoComplete="organization"
             required
             value={businessName}
             onInput={(e) => setBusinessName((e.target as HTMLInputElement).value)}
@@ -144,7 +152,12 @@ export default function SignupForm({ locale = 'es' }: Props) {
           </label>
           <input
             id="email"
+            name="email"
             type="email"
+            autoComplete="email"
+            autoCorrect="off"
+            autoCapitalize="none"
+            spellcheck={false}
             required
             value={email}
             onInput={(e) => setEmail((e.target as HTMLInputElement).value)}
@@ -152,13 +165,22 @@ export default function SignupForm({ locale = 'es' }: Props) {
           />
         </div>
 
-        <PasswordInput id="password" label={t.password} value={password} onInput={setPassword} />
+        <PasswordInput
+          id="password"
+          name="password"
+          label={t.password}
+          value={password}
+          onInput={setPassword}
+          autoComplete="new-password"
+        />
 
         <PasswordInput
           id="confirmPassword"
+          name="confirmPassword"
           label={t.confirmPassword}
           value={confirmPassword}
           onInput={setConfirmPassword}
+          autoComplete="new-password"
         />
 
         <button

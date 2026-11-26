@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'preact/hooks';
 import { supabase } from '~/lib/supabase';
 import AuthGuard from './AuthGuard';
+import ConfirmDialog from '../common/ConfirmDialog';
 
 interface Props {
   apiUrl: string;
@@ -136,8 +137,16 @@ function DocumentManagerContent({ apiUrl, locale = 'es' }: Props) {
     }
   };
 
-  const handleDelete = async (doc: Document) => {
-    if (!confirm(t.confirmDelete)) return;
+  const [pendingDeleteDoc, setPendingDeleteDoc] = useState<Document | null>(null);
+
+  const handleDelete = (doc: Document) => {
+    setPendingDeleteDoc(doc);
+  };
+
+  const confirmDeleteDoc = async () => {
+    const doc = pendingDeleteDoc;
+    setPendingDeleteDoc(null);
+    if (!doc) return;
     setDeletingId(doc.id);
     try {
       const headers = await getAuthHeaders();
@@ -279,6 +288,17 @@ function DocumentManagerContent({ apiUrl, locale = 'es' }: Props) {
           ))}
         </div>
       )}
+
+      <ConfirmDialog
+        open={pendingDeleteDoc !== null}
+        title={t.delete}
+        message={t.confirmDelete}
+        confirmLabel={t.delete}
+        cancelLabel={locale === 'en' ? 'Cancel' : 'Cancelar'}
+        destructive
+        onConfirm={confirmDeleteDoc}
+        onCancel={() => setPendingDeleteDoc(null)}
+      />
     </div>
   );
 }

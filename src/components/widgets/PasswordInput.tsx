@@ -2,14 +2,25 @@ import { useState } from 'preact/hooks';
 
 interface Props {
   id: string;
+  name?: string;
   label: string;
   value: string;
   onInput: (value: string) => void;
   required?: boolean;
   minLength?: number;
+  autoComplete?: string;
 }
 
-export default function PasswordInput({ id, label, value, onInput, required = true, minLength = 6 }: Props) {
+export default function PasswordInput({
+  id,
+  name,
+  label,
+  value,
+  onInput,
+  required = true,
+  minLength = 6,
+  autoComplete,
+}: Props) {
   const [show, setShow] = useState(false);
 
   return (
@@ -20,9 +31,11 @@ export default function PasswordInput({ id, label, value, onInput, required = tr
       <div class="relative">
         <input
           id={id}
+          name={name ?? id}
           type={show ? 'text' : 'password'}
           required={required}
           minLength={minLength}
+          autoComplete={autoComplete}
           value={value}
           onInput={(e) => onInput((e.target as HTMLInputElement).value)}
           class="w-full px-3 py-2 pr-10 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-800 dark:border-gray-600 dark:text-white"
@@ -30,12 +43,13 @@ export default function PasswordInput({ id, label, value, onInput, required = tr
         <button
           type="button"
           onClick={() => setShow(!show)}
-          class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
-          tabIndex={-1}
+          class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 rounded-r-md"
+          aria-pressed={show}
           aria-label={show ? 'Hide password' : 'Show password'}
         >
           {show ? (
             <svg
+              aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
               class="h-5 w-5"
               fill="none"
@@ -51,6 +65,7 @@ export default function PasswordInput({ id, label, value, onInput, required = tr
             </svg>
           ) : (
             <svg
+              aria-hidden="true"
               xmlns="http://www.w3.org/2000/svg"
               class="h-5 w-5"
               fill="none"

@@ -9,7 +9,11 @@ import { UI } from 'astrowind:config';
 
   window.basic_script = true;
 
-  function applyTheme(theme) {
+  function applyTheme(theme, metaValue) {
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) {
+      meta.setAttribute('content', metaValue || theme);
+    }
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
@@ -18,18 +22,31 @@ import { UI } from 'astrowind:config';
   }
 
   const initTheme = function () {
-    if ((defaultTheme && defaultTheme.endsWith(':only')) || (!localStorage.theme && defaultTheme !== 'system')) {
-      applyTheme(defaultTheme.replace(':only', ''));
-    } else if (
-      localStorage.theme === 'dark' ||
-      (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
-    ) {
-      applyTheme('dark');
+    let storedTheme = null;
+    try {
+      storedTheme = localStorage.getItem('theme');
+    } catch {
+      storedTheme = null;
+    }
+    if (defaultTheme && defaultTheme.endsWith(':only')) {
+      const fixed = defaultTheme.replace(':only', '');
+      applyTheme(fixed, fixed);
+    } else if (storedTheme === 'dark' || storedTheme === 'light') {
+      applyTheme(storedTheme, storedTheme);
+    } else if (defaultTheme && defaultTheme !== 'system') {
+      applyTheme(defaultTheme, defaultTheme);
     } else {
-      applyTheme('light');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyTheme(prefersDark ? 'dark' : 'light', 'light dark');
     }
   };
   initTheme();
+
+  window.addEventListener('storage', function (e) {
+    if (e.key === 'theme') {
+      initTheme();
+    }
+  });
 
   function attachEvent(selector, event, fn) {
     const matches = typeof selector === 'string' ? document.querySelectorAll(selector) : selector;
@@ -71,8 +88,25 @@ import { UI } from 'astrowind:config';
 
       Observer.removeAnimationDelay();
 
-      document.documentElement.classList.toggle('dark');
-      localStorage.theme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+      const currentlyDark = document.documentElement.classList.contains('dark');
+      const targetTheme = currentlyDark ? 'light' : 'dark';
+      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+
+      if (targetTheme === systemTheme) {
+        try {
+          localStorage.removeItem('theme');
+        } catch {
+          // ignore storage errors
+        }
+        applyTheme(targetTheme, 'light dark');
+      } else {
+        try {
+          localStorage.setItem('theme', targetTheme);
+        } catch {
+          // ignore storage errors
+        }
+        applyTheme(targetTheme, targetTheme);
+      }
     });
 
     attachEvent('[data-aw-social-share]', 'click', function (_, elem) {

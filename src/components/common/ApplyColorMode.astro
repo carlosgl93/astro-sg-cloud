@@ -5,7 +5,11 @@ import { UI } from 'astrowind:config';
 ---
 
 <script is:inline define:vars={{ defaultTheme: UI.theme || 'system' }}>
-  function applyTheme(theme) {
+  function applyTheme(theme, metaValue) {
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) {
+      meta.setAttribute('content', metaValue || theme);
+    }
     if (theme === 'dark') {
       document.documentElement.classList.add('dark');
     } else {
@@ -20,14 +24,22 @@ import { UI } from 'astrowind:config';
     }
   }
 
-  if ((defaultTheme && defaultTheme.endsWith(':only')) || (!localStorage.theme && defaultTheme !== 'system')) {
-    applyTheme(defaultTheme.replace(':only', ''));
-  } else if (
-    localStorage.theme === 'dark' ||
-    (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)
-  ) {
-    applyTheme('dark');
+  let storedTheme = null;
+  try {
+    storedTheme = localStorage.getItem('theme');
+  } catch {
+    storedTheme = null;
+  }
+
+  if (defaultTheme && defaultTheme.endsWith(':only')) {
+    const fixed = defaultTheme.replace(':only', '');
+    applyTheme(fixed, fixed);
+  } else if (storedTheme === 'dark' || storedTheme === 'light') {
+    applyTheme(storedTheme, storedTheme);
+  } else if (defaultTheme && defaultTheme !== 'system') {
+    applyTheme(defaultTheme, defaultTheme);
   } else {
-    applyTheme('light');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark ? 'dark' : 'light', 'light dark');
   }
 </script>
