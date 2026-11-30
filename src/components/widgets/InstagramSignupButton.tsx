@@ -84,11 +84,6 @@ const InstagramSignupButton: FunctionalComponent<Props> = ({ configId, locale = 
   };
 
   const handleClick = () => {
-    if (!hasConfigId(configId)) {
-      setErrorMessage('IG FBL config id is missing. Set PUBLIC_INSTAGRAM_CONFIG_ID.');
-      setStatus('error');
-      return;
-    }
     setStatus('loading');
     setErrorMessage('');
 
@@ -103,8 +98,12 @@ const InstagramSignupButton: FunctionalComponent<Props> = ({ configId, locale = 
       client_id: appId,
       redirect_uri: redirectUri,
       response_type: 'code',
-      config_id: configId,
     });
+    if (hasConfigId(configId)) {
+      params.set('config_id', configId);
+    } else {
+      console.warn('[InstagramSignupButton] PUBLIC_INSTAGRAM_CONFIG_ID unset; using standard OAuth.');
+    }
     const oauthUrl = `https://www.facebook.com/v21.0/dialog/oauth?${params.toString()}`;
 
     const popup = window.open(oauthUrl, 'ig-oauth', 'width=600,height=700');
